@@ -5,9 +5,9 @@
 ---
 
 ## 📌 Project Overview
-This project addresses critical challenges in elderly care and remote patient monitoring by providing real-time telemetry for fall detection, bed occupancy tracking, and ambient room motion detection[cite: 1]. 
+This project addresses critical challenges in elderly care and remote patient monitoring by providing real-time telemetry for fall detection, bed occupancy tracking, and ambient room motion detection. 
 
-By distributing tasks across dedicated ESP32 microcontrollers communicating over MQTT, the system guarantees high edge responsiveness, low latency, and asynchronous event processing on a centralized Raspberry Pi dashboard[cite: 1, 5]. Each standalone sensor node is designed for untethered mobility, powered by an onboard **3.7V 2600 mAh LiPo battery** connected via a TP4056 charger and 5V step-up boost converter.
+By distributing tasks across dedicated ESP32 microcontrollers communicating over MQTT, the system guarantees high edge responsiveness, low latency, and asynchronous event processing on a centralized Raspberry Pi dashboard. Each standalone sensor node is designed for untethered mobility, powered by an onboard **3.7V 2600 mAh LiPo battery** connected via a TP4056 charger and 5V step-up boost converter.
 
 ---
 
@@ -58,7 +58,7 @@ By distributing tasks across dedicated ESP32 microcontrollers communicating over
 
 ## 🛠️ Repository Structure & Source Modules
 
-text
+```text
 ├── assets/                        # SVG Schematics & Visual Diagrams
 │   ├── overall_system_diagram.svg
 │   ├── mpu6050_circuit.svg
@@ -70,14 +70,15 @@ text
 │   └── pir_motion_detection.ino   # Edge-triggered spatial motion node
 └── pi_dashboard/
     └── monitor.py                 # Live multi-topic subscriber CLI dashboard
+```
 
-##Firmware Description
-1. mpu6050_fall_detection.ino: Calculates continuous spatial vector magnitude $accel\_mag = \sqrt{a_x^2 + a_y^2 + a_z^2}$. Triggers alert when impact exceeds $25.0 \text{ m/s}^2$.
-2. fsr_bed_occupancy.ino: Measures dynamic analog pressure resistance. Implements a 5-second non-blocking countdown buffer upon pressure loss before triggering a bed exit alert[cite: 4].
-3. pir_motion_detection.ino: Tracks state transitions from digital PIR sensor, suppressing duplicate message floods over MQTT.
-4. monitor.py: A unified subscriber processing elderly/room1/# topics, rendering a clean live console update on event changes.
+## Firmware Description
+1. **mpu6050_fall_detection.ino**: Calculates continuous spatial vector magnitude $accel\_mag = \sqrt{a_x^2 + a_y^2 + a_z^2}$. Triggers alert when impact exceeds $25.0 \text{ m/s}^2$.
+2. **fsr_bed_occupancy.ino**: Measures dynamic analog pressure resistance. Implements a 5-second non-blocking countdown buffer upon pressure loss before triggering a bed exit alert.
+3. **pir_motion_detection.ino**: Tracks state transitions from digital PIR sensor, suppressing duplicate message floods over MQTT.
+4. **monitor.py**: A unified subscriber processing `elderly/room1/#` topics, rendering a clean live console update on event changes.
 
-⚡ Setup & Deployment Guide
+##⚡ Setup & Deployment Guide
 
 	1. Hardware Power & Wiring
 		1. Connect each 3.7V 2600 mAh LiPo battery to the B+ and B- terminals of a TP4056 charging module.
@@ -88,9 +89,9 @@ text
 	2. ESP32 Firmware Flashing
 		1. Open Arduino IDE or VS Code with the PlatformIO extension.
 		2. Install the required libraries via Library Manager:
-		PubSubClient (by Nick O'Leary)
-		Adafruit MPU6050
-		Adafruit Unified Sensor
+			PubSubClient (by Nick O'Leary)
+			Adafruit MPU6050
+			Adafruit Unified Sensor
 		3. Update SSID, PASSWORD, and MQTT_SERVER IP variables in each firmware .ino file.
 		4. Select board ESP32 Dev Module and flash each node individually over USB.
 	
@@ -124,3 +125,9 @@ Install Python MQTT dependency and launch the live monitoring console:
 pip3 install paho-mqtt
 python3 pi_dashboard/monitor.py
 ```
+---
+
+## 🚀 Future Roadmap
+* [ ] **Dynamic Provisioning:** Integrate WiFiManager so Wi-Fi credentials can be configured via captive portal without re-flashing.
+* [ ] **Power Optimization:** Implement ESP32 Deep Sleep modes (`esp_deep_sleep_start()`) and ULP co-processor wake-ups to extend 2600 mAh LiPo battery lifespan.
+* [ ] **Web UI & Alerts:** Upgrade the terminal dashboard to a web interface (Flask / Grafana) with SMS/Email notifications via Twilio or Pushbullet.
