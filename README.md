@@ -26,22 +26,22 @@ By distributing tasks across dedicated ESP32 microcontrollers communicating over
 
 ### Software & Protocols
 * **Firmware:** C++ / Arduino Framework (ESP32)
-* **Libraries:** `PubSubClient`, `Adafruit_MPU6050`, `Adafruit_Sensor`, `Wire`, `WiFi`[cite: 2, 3, 4]
-* **Central Broker:** Eclipse Mosquitto MQTT Server[cite: 1, 5]
-* **Dashboard:** Python 3 (`paho-mqtt`)[cite: 1, 5]
-* **Protocol:** MQTT over TCP/IP[cite: 1]
+* **Libraries:** `PubSubClient`, `Adafruit_MPU6050`, `Adafruit_Sensor`, `Wire`, `WiFi`
+* **Central Broker:** Eclipse Mosquitto MQTT Server
+* **Dashboard:** Python 3 (`paho-mqtt`)
+* **Protocol:** MQTT over TCP/IP
 
 ### Hardware Components
 | Component | Quantity | Role / Purpose |
 | :--- | :---: | :--- |
-| **ESP32 Dev Board** | 3 | Edge Controller Nodes (Wi-Fi 802.11 b/g/n)[cite: 1] |
-| **MPU6050** | 1 | 6-Axis Motion / Fall Detection Accelerometer[cite: 1, 3] |
-| **Force Sensitive Resistor (FSR)** | 1 | Bed Occupancy Sensor Pad[cite: 1, 4] |
-| **PIR Sensor** | 1 | Ambient Room Motion Detection[cite: 1, 2] |
+| **ESP32 Dev Board** | 3 | Edge Controller Nodes (Wi-Fi 802.11 b/g/n) |
+| **MPU6050** | 1 | 6-Axis Motion / Fall Detection Accelerometer |
+| **Force Sensitive Resistor (FSR)** | 1 | Bed Occupancy Sensor Pad |
+| **PIR Sensor** | 1 | Ambient Room Motion Detection |
 | **10kΩ Resistor** | 1 | Pull-Down Resistor for FSR Voltage Divider |
 | **LiPo Battery (3.7V 2600 mAh)** | 3 | Dedicated power source for mobile ESP32 nodes |
 | **TP4056 + Boost Converter** | 3 | Battery charging & 3.7V-to-5V step-up power management |
-| **Raspberry Pi** | 1 | MQTT Broker & Live Terminal Dashboard Host[cite: 1, 5] |
+| **Raspberry Pi** | 1 | MQTT Broker & Live Terminal Dashboard Host |
 
 ---
 
@@ -58,7 +58,7 @@ By distributing tasks across dedicated ESP32 microcontrollers communicating over
 
 ## 🛠️ Repository Structure & Source Modules
 
-```text
+text
 ├── assets/                        # SVG Schematics & Visual Diagrams
 │   ├── overall_system_diagram.svg
 │   ├── mpu6050_circuit.svg
@@ -70,7 +70,6 @@ By distributing tasks across dedicated ESP32 microcontrollers communicating over
 │   └── pir_motion_detection.ino   # Edge-triggered spatial motion node
 └── pi_dashboard/
     └── monitor.py                 # Live multi-topic subscriber CLI dashboard
-```
 
 ##Firmware Description
 1. mpu6050_fall_detection.ino: Calculates continuous spatial vector magnitude $accel\_mag = \sqrt{a_x^2 + a_y^2 + a_z^2}$. Triggers alert when impact exceeds $25.0 \text{ m/s}^2$.
@@ -80,44 +79,48 @@ By distributing tasks across dedicated ESP32 microcontrollers communicating over
 
 ⚡ Setup & Deployment Guide
 
-1. Hardware Power & Wiring
-	1. Connect each 3.7V 2600 mAh LiPo battery to the B+ and B- terminals of a TP4056 charging module.
-	2. Connect the TP4056 output (OUT+/OUT-) to the input of a 5V step-up boost converter.
-	3. Wire the 5V boost output to the ESP32 5V (or VIN) and GND pins.
-	4. Wire sensor modules to each ESP32 board according to the pinout diagrams in the assets/ directory.
-2. ESP32 Firmware Flashing
-	1. Open Arduino IDE or VS Code with the PlatformIO extension.
-	2. Install the required libraries via Library Manager:
+	1. Hardware Power & Wiring
+		1. Connect each 3.7V 2600 mAh LiPo battery to the B+ and B- terminals of a TP4056 charging module.
+		2. Connect the TP4056 output (OUT+/OUT-) to the input of a 5V step-up boost converter.
+		3. Wire the 5V boost output to the ESP32 5V (or VIN) and GND pins.
+		4. Wire sensor modules to each ESP32 board according to the pinout diagrams in the assets/ directory.
+	
+	2. ESP32 Firmware Flashing
+		1. Open Arduino IDE or VS Code with the PlatformIO extension.
+		2. Install the required libraries via Library Manager:
 		PubSubClient (by Nick O'Leary)
 		Adafruit MPU6050
 		Adafruit Unified Sensor
-	3. Update SSID, PASSWORD, and MQTT_SERVER IP variables in each firmware .ino file.
-	4. Select board ESP32 Dev Module and flash each node individually over USB.
-3. Raspberry Pi Broker & Dashboard Setup
+		3. Update SSID, PASSWORD, and MQTT_SERVER IP variables in each firmware .ino file.
+		4. Select board ESP32 Dev Module and flash each node individually over USB.
+	
+	3. Raspberry Pi Broker & Dashboard Setup
 Update package lists and install the Mosquitto MQTT broker and utilities:
-Bash
+```bash
 sudo apt update && sudo apt install mosquitto mosquitto-clients -y
+```
 
 
 Enable and start the Mosquitto service:
-Bash
+```bash
 sudo systemctl enable mosquitto
 sudo systemctl start mosquitto
-
+```
 
 Configure Mosquitto to allow local network connections (edit /etc/mosquitto/mosquitto.conf):
-Plaintext
+```text
 listener 1883
 allow_anonymous true
+```
 
 
 Restart the MQTT service:
-Bash
+```bash
 sudo systemctl restart mosquitto
-
+```
 
 Install Python MQTT dependency and launch the live monitoring console:
-Bash
+```bash
 pip3 install paho-mqtt
 python3 pi_dashboard/monitor.py
-
+```
